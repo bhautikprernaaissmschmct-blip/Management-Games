@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Organize & Staff — The Management Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);font-family:'DM Sans',sans-serif;color:#fff;overflow-x:hidden}
+  h1,h2,h3,.level-name{font-family:'Syne',sans-serif}
+  .screen{display:none;max-width:720px;margin:0 auto;padding:32px 20px;animation:fadeIn .4s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .badge-chip{background:rgba(162,155,254,.2);border:1px solid #a29bfe;border-radius:20px;padding:4px 14px;font-size:12px;display:inline-block;margin:3px}
+
+  /* HOME */
+  .home-header{text-align:center;margin-bottom:36px}
+  .home-eyebrow{font-size:11px;letter-spacing:4px;color:#a29bfe;text-transform:uppercase;margin-bottom:8px}
+  .home-title{font-size:clamp(30px,7vw,52px);background:linear-gradient(90deg,#a29bfe,#fd79a8,#fdcb6e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1;margin-bottom:8px}
+  .home-sub{color:#dfe6e9;font-size:15px}
+  .score-banner{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 24px;display:inline-block;margin-bottom:28px;font-size:15px}
+  .level-card{background:rgba(255,255,255,.04);border:2px solid;border-radius:18px;padding:20px 22px;cursor:pointer;color:#fff;text-align:left;width:100%;margin-bottom:14px;display:flex;align-items:center;gap:16px;transition:background .2s,transform .15s;font-family:inherit}
+  .level-card:hover{transform:translateY(-2px)}
+  .level-icon{font-size:38px;min-width:52px;text-align:center}
+  .level-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+  .level-name-text{font-size:19px;font-family:'Syne',sans-serif;font-weight:700}
+  .level-desc{color:#b2bec3;font-size:13px;margin-top:4px}
+  .level-pts{font-weight:700;font-size:14px;min-width:55px;text-align:right}
+  .done-chip{border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;display:inline-block;margin-left:8px;vertical-align:middle}
+  .home-footer{text-align:center;color:#636e72;font-size:12px;margin-top:24px}
+
+  /* LEVEL HEADER */
+  .lv-header{margin-bottom:18px}
+  .lv-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .back-btn{background:rgba(255,255,255,.07);border:none;border-radius:10px;padding:8px 16px;color:#fff;cursor:pointer;font-size:14px;font-family:inherit}
+  .back-btn:hover{background:rgba(255,255,255,.12)}
+  .lv-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+  .lv-score{font-weight:700;font-size:15px}
+  .progress-bar{background:rgba(255,255,255,.08);border-radius:10px;height:8px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:10px;transition:width .5s ease}
+
+  /* CARD */
+  .card{background:rgba(255,255,255,.06);border-radius:20px;padding:26px 22px;margin-top:18px}
+  .question-text{font-size:clamp(15px,2.5vw,18px);line-height:1.65;margin-bottom:22px}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .option-btn{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 18px;cursor:pointer;color:#fff;text-align:left;font-size:15px;font-family:inherit;transition:all .2s;line-height:1.4}
+  .option-btn:hover:not(:disabled){background:rgba(162,155,254,.15);border-color:#a29bfe}
+  .option-btn.selected{background:rgba(162,155,254,.2);border-color:#a29bfe}
+  .option-btn.correct{background:rgba(0,184,148,.25)!important;border-color:#00b894!important}
+  .option-btn.wrong{background:rgba(214,48,49,.25)!important;border-color:#d63031!important}
+  .option-letter{font-weight:700;color:#a29bfe;margin-right:8px}
+  .feedback{margin-top:16px;background:rgba(255,255,255,.06);border-radius:12px;padding:14px 18px}
+  .feedback p{margin:6px 0 0;color:#dfe6e9;font-size:14px;line-height:1.55}
+  .action-btn{width:100%;margin-top:18px;padding:14px;border:none;border-radius:12px;color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;transition:opacity .2s}
+  .action-btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* MATCH */
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .match-col-label{font-size:11px;font-weight:700;letter-spacing:2px;margin-bottom:10px}
+  .match-btn{display:block;width:100%;margin-bottom:8px;padding:12px 14px;border-radius:10px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);color:#fff;cursor:pointer;font-size:13px;text-align:left;font-family:inherit;transition:all .2s;line-height:1.4}
+  .match-btn:hover:not(:disabled){opacity:.85}
+  .match-btn.matched{border-color:#00b894!important;background:rgba(0,184,148,.15)!important;cursor:default}
+  .match-btn.sel-term{border-color:#fdcb6e;background:rgba(253,203,110,.15)}
+  .match-btn.sel-def{border-color:#fd79a8;background:rgba(253,121,168,.15)}
+  .match-btn.shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* FILL */
+  .fill-sentence{font-size:18px;line-height:2.2;margin-bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+  .fill-input{padding:5px 12px;border-radius:8px;border:2px solid #a29bfe;background:rgba(255,255,255,.08);color:#fff;font-size:16px;text-align:center;width:130px;font-family:inherit;outline:none}
+  .fill-input:focus{border-color:#fd79a8}
+  .fill-input.correct{border-color:#00b894!important}
+  .fill-input.wrong{border-color:#d63031!important}
+  .hint{color:#b2bec3;font-size:13px;margin-top:4px}
+  .answers-box{margin-top:12px;background:rgba(255,255,255,.06);border-radius:10px;padding:12px 16px;border-left:4px solid #fdcb6e}
+
+  /* TRUE FALSE */
+  .statement-box{background:rgba(255,255,255,.04);border-radius:14px;padding:20px;margin-bottom:22px;font-size:17px;line-height:1.65}
+  .tf-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tf-btn{padding:18px;border:2px solid;border-radius:14px;font-weight:700;font-size:20px;cursor:pointer;font-family:inherit;transition:all .2s}
+  .tf-true{background:rgba(0,184,148,.12);border-color:#00b894;color:#00b894}
+  .tf-false{background:rgba(214,48,49,.12);border-color:#d63031;color:#d63031}
+  .tf-true:hover,.tf-false:hover{opacity:.8}
+
+  /* SCENARIO */
+  .scenario-box{background:rgba(225,112,85,.1);border:1px solid rgba(225,112,85,.35);border-radius:14px;padding:18px;margin-bottom:20px;font-size:15px;line-height:1.75}
+  .badges-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+
+  /* RESULTS */
+  .results-screen{text-align:center;padding:60px 20px}
+  .result-trophy{font-size:72px;margin-bottom:16px}
+  .result-title{font-size:38px;margin-bottom:6px}
+  .result-sub{color:#b2bec3;margin-bottom:28px}
+  .result-card{background:rgba(255,255,255,.06);border-radius:20px;padding:32px;margin-bottom:24px}
+  .result-pts{font-size:58px;font-weight:900;font-family:'Syne',sans-serif}
+  .result-of{color:#b2bec3;margin-top:4px}
+  .result-bar-wrap{margin-top:20px;background:rgba(255,255,255,.06);border-radius:10px;height:12px;overflow:hidden}
+  .result-bar-fill{height:100%;border-radius:10px;transition:width 1.2s ease}
+  .home-btn{padding:14px 44px;border:none;border-radius:14px;background:linear-gradient(90deg,#a29bfe,#fd79a8);color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+
+  /* STAGE SELECTOR */
+  .stage-pills{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .stage-pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#b2bec3}
+  .stage-pill.active{background:rgba(253,203,110,.2);border-color:#fdcb6e;color:#fdcb6e}
+  .stage-pill.done{background:rgba(0,184,148,.15);border-color:#00b894;color:#00b894}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="home-header">
+    <div class="home-eyebrow">Management Studies · Chapter 3</div>
+    <h1 class="home-title">Organize &amp; Staff</h1>
+    <p class="home-sub">The Management Challenge</p>
+  </div>
+  <div id="total-score-banner" style="text-align:center;display:none">
+    <div class="score-banner">🏆 Total Score: <strong id="total-score-display" style="color:#fdcb6e">0</strong> pts</div>
+  </div>
+  <div id="level-cards"></div>
+  <p class="home-footer">Complete all 3 levels to master Chapter 3!</p>
+</div>
+
+<!-- SIMPLE LEVEL -->
+<div id="screen-simple" class="screen">
+  <div class="lv-header">
+    <div class="lv-topbar">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="lv-title"><span>🌱</span> <span style="color:#00b894">Level 1 — Simple</span> <span id="simple-qnum" style="color:#b2bec3;font-size:13px"></span></div>
+      <div class="lv-score" style="color:#00b894">⭐ <span id="simple-score">0</span></div>
+    </div>
+    <div class="progress-bar"><div id="simple-progress" class="progress-fill" style="background:linear-gradient(90deg,#00b894,#a29bfe);width:0%"></div></div>
+  </div>
+  <div class="card">
+    <p class="question-text" id="simple-q"></p>
+    <div class="options" id="simple-options"></div>
+    <div class="feedback" id="simple-feedback" style="display:none"></div>
+    <button class="action-btn" id="simple-confirm-btn" style="background:#a29bfe" disabled onclick="simpleConfirm()">Confirm Answer</button>
+    <button class="action-btn" id="simple-next-btn" style="background:linear-gradient(90deg,#00b894,#00cec9);display:none" onclick="simpleNext()">Next Question →</button>
+  </div>
+</div>
+
+<!-- MEDIUM LEVEL -->
+<div id="screen-medium" class="screen">
+  <div class="lv-header">
+    <div class="lv-topbar">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="lv-title"><span>⚡</span> <span style="color:#fdcb6e">Level 2 — Medium</span></div>
+      <div class="lv-score" style="color:#fdcb6e">⭐ <span id="medium-score">0</span></div>
+    </div>
+    <div class="progress-bar"><div id="medium-progress" class="progress-fill" style="background:linear-gradient(90deg,#fdcb6e,#e17055);width:0%"></div></div>
+  </div>
+  <div class="stage-pills">
+    <div class="stage-pill active" id="pill-0">1 · Match</div>
+    <div class="stage-pill" id="pill-1">2 · Fill Blanks</div>
+    <div class="stage-pill" id="pill-2">3 · True/False</div>
+  </div>
+  <div id="medium-stage-container"></div>
+</div>
+
+<!-- ADVANCED LEVEL -->
+<div id="screen-advanced" class="screen">
+  <div class="lv-header">
+    <div class="lv-topbar">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="lv-title"><span>🔥</span> <span style="color:#e17055">Level 3 — Advanced</span> <span id="adv-qnum" style="color:#b2bec3;font-size:13px"></span></div>
+      <div class="lv-score" style="color:#e17055">⭐ <span id="adv-score">0</span></div>
+    </div>
+    <div class="progress-bar"><div id="adv-progress" class="progress-fill" style="background:linear-gradient(90deg,#e17055,#d63031);width:0%"></div></div>
+  </div>
+  <div id="adv-badges" class="badges-row"></div>
+  <div class="card">
+    <div class="scenario-box" id="adv-scenario"></div>
+    <p class="question-text" id="adv-q"></p>
+    <div class="options" id="adv-options"></div>
+    <div class="feedback" id="adv-feedback" style="display:none"></div>
+    <button class="action-btn" id="adv-confirm-btn" style="background:#e17055" disabled onclick="advConfirm()">Submit Analysis</button>
+    <button class="action-btn" id="adv-next-btn" style="background:linear-gradient(90deg,#e17055,#d63031);display:none" onclick="advNext()">Next Scenario →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="results-screen">
+    <div class="result-trophy" id="res-trophy"></div>
+    <h2 class="result-title" id="res-title"></h2>
+    <p class="result-sub" id="res-sub">Level completed!</p>
+    <div class="result-card">
+      <div class="result-pts" id="res-pts"></div>
+      <div class="result-of" id="res-of"></div>
+      <div class="result-bar-wrap"><div class="result-bar-fill" id="res-bar" style="width:0%"></div></div>
+    </div>
+    <button class="home-btn" onclick="goHome()">← Back to Levels</button>
+  </div>
+</div>
+
+<script>
+// ── DATA ───────────────────────────────────────────────────────────────────
+const SIMPLE_Q = [
+  {q:"What is the definition of 'Organizing' in management?",opts:["Setting company goals and profits","Grouping work, delegating responsibility & authority to achieve objectives","Hiring new employees for the company","Making financial decisions for the organization"],ans:1,exp:"Organizing is the process of grouping work, delegating responsibility & authority to achieve objectives effectively."},
+  {q:"Which principle states that each person should report to only ONE superior?",opts:["Span of Management","Specialization","Unity of Command","Coordination"],ans:2,exp:"Unity of Command means each person is accountable to a single superior, creating a clear sense of personal responsibility."},
+  {q:"What is 'Delegation' in management?",opts:["Assigning authority & responsibility to a subordinate to carry out specific activities","Creating new departments in an organization","Firing underperforming employees","Setting long-term organizational goals"],ans:0,exp:"Delegation is the assignment of authority and responsibility to another person (normally a subordinate) to carry out specific activities."},
+  {q:"How many immediate subordinates should a superior ideally supervise (Span of Management)?",opts:["2–3","3–6","8–10","10–15"],ans:1,exp:"The average human brain can effectively direct 3 to 6 subordinates — this is the Span of Management principle."},
+  {q:"Which type of organization arises from personal and social relations, NOT by formal authority?",opts:["Formal Organization","Centralized Organization","Informal Organization","Line Organization"],ans:2,exp:"Informal organizations arise spontaneously from personal attitudes, emotions, and social relations — not planned by management."},
+  {q:"What is the FIRST step in the Staffing process?",opts:["Selection","Training","Recruitment","Appraisals"],ans:2,exp:"The staffing process begins with Recruitment — announcing vacancies through advertisements and other means."},
+  {q:"In a Centralized Organization, who makes the decisions?",opts:["All employees equally","A few people at the top","Department managers only","External consultants"],ans:1,exp:"Centralization means systematic reservation of all decision-making authority with a few people at the top of the organization."},
+  {q:"Which principle says authority should EQUAL responsibility?",opts:["Unity of Command","Flexibility","Responsibility Principle","Efficiency"],ans:2,exp:"The Responsibility principle states that authority should equal responsibility — each manager must have enough authority to accomplish their task."},
+];
+
+const MATCH_PAIRS = [
+  {term:"Formal Organization",def:"Consciously coordinated activities with well-defined jobs, authority & accountability"},
+  {term:"Decentralization",def:"Wide distribution of authority so managers at various levels can make job-related decisions"},
+  {term:"Departmentalization",def:"Grouping activities into separate units for efficient functioning"},
+  {term:"Authority",def:"Legal right of a superior to command subordinates, attached to a position"},
+];
+
+const FILL_Q = [
+  {sentence:["Responsibility flows from","to","."],blanks:["bottom","top"],hint:"Think upward or downward?"},
+  {sentence:["Authority flows from","to","."],blanks:["superior","subordinates"],hint:"Who gives orders to whom?"},
+  {sentence:["In Line organization, communication flows from","to","."],blanks:["top","bottom"],hint:"Commands go in which direction?"},
+];
+
+const TF_Q = [
+  {s:"Responsibility CAN be delegated to subordinates.",ans:false,exp:"Responsibility cannot be delegated — it is absolute and remains with the original person."},
+  {s:"Informal organizations are pre-planned by top management.",ans:false,exp:"Informal organizations are NOT pre-planned. They arise spontaneously from social relations among people."},
+  {s:"Decentralization motivates lower-level managers by giving them decision-making authority.",ans:true,exp:"Decentralization motivates young managers by providing initiative, autonomy and opportunity for development."},
+  {s:"In a formal organization, coordination follows a prescribed pattern.",ans:true,exp:"Correct! In formal organizations, coordination proceeds according to the prescribed pattern set by management."},
+];
+
+const ADV_Q = [
+  {scenario:"🏨 Hotel Scenario: Grand Palace Hotel has a General Manager who controls ALL hiring, firing, pricing, and marketing decisions. Department heads just implement orders. Guests are waiting too long for approvals because everything goes through the GM.",q:"What type of organization structure does this hotel have, and what is the KEY problem?",opts:["Decentralized — the problem is too many managers making decisions","Centralized — the problem is bottlenecks because only the GM decides everything","Informal organization — the problem is lack of social relations","Line & Staff — the problem is conflict between departments"],ans:1,exp:"This is a Centralized organization. Bottlenecks occur because sequential task performance through one person slows down operations — a major disadvantage of centralization.",badge:"🔍 Problem Solver"},
+  {scenario:"🍽️ Restaurant Scenario: Chef Marco manages his kitchen team. He tells Sous Chef Ana to handle all vegetable prep decisions and stock ordering, but Marco is held responsible if anything goes wrong with the food.",q:"Which management concepts are illustrated in this scenario?",opts:["Centralization and Unity of Command","Departmentalization and Formal Organization","Delegation and Responsibility (delegating authority but retaining responsibility)","Span of Control and Informal Organization"],ans:2,exp:"This illustrates Delegation (Marco assigns authority to Ana) and the principle that the delegating person remains accountable — responsibility cannot be fully transferred.",badge:"🧩 Concept Connector"},
+  {scenario:"🏢 Corporate Scenario: Tech Solutions Ltd. has IT managers (staff) who advise the Sales team (line) on digital tools. The Sales Director often ignores IT advice and makes decisions independently. The IT team feels their expertise is wasted.",q:"What type of organization is this, and what is the classic problem being experienced?",opts:["Formal organization — problem is rigid rules","Line & Staff organization — the classic conflict between line and staff executives","Decentralized organization — problem is lack of coordination","Informal organization — problem is voluntary membership"],ans:1,exp:"This is a Line & Staff organization. The classic problem: line managers feel staff don't give right advice, while staff officials complain their advice isn't followed — a well-known disadvantage of this structure.",badge:"⚡ Strategic Thinker"},
+  {scenario:"👥 HR Scenario: A new hotel opens and the HR Manager lists vacancies on job boards, screens 200 applications, interviews shortlisted candidates, welcomes new hires on Day 1, trains them for 2 weeks, then reviews their performance after 6 months.",q:"What is the CORRECT order of the staffing steps described?",opts:["Selection → Recruitment → Induction → Training → Appraisals","Recruitment → Selection → Induction → Training → Appraisals","Recruitment → Induction → Selection → Appraisals → Training","Training → Recruitment → Selection → Induction → Appraisals"],ans:1,exp:"The correct Staffing Process: Recruitment → Selection → Induction → Training → Appraisals. This is the standard sequence every HR manager follows.",badge:"🌟 HR Champion"},
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+const state = {
+  totalScore: 0,
+  completedLevels: [],
+  // simple
+  sIdx: 0, sScore: 0, sSelected: null, sConfirmed: false,
+  // medium
+  mStage: 0, mScore: 0,
+  matchSel: {term:null,def:null}, matchMatched: [],
+  fillIdx: 0, fillInputs: ['',''], fillChecked: false, fillScore: 0,
+  tfIdx: 0, tfConfirmed: false, tfScore: 0,
+  // advanced
+  aIdx: 0, aScore: 0, aSelected: null, aConfirmed: false, aBadges: [],
+};
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() { renderHome(); showScreen('home'); }
+
+function goLevel(lv) {
+  if(lv==='simple') { resetSimple(); renderSimple(); showScreen('simple'); }
+  else if(lv==='medium') { resetMedium(); renderMediumStage(); showScreen('medium'); }
+  else if(lv==='advanced') { resetAdvanced(); renderAdvanced(); showScreen('advanced'); }
+}
+
+// ── HOME ───────────────────────────────────────────────────────────────────
+const LEVELS = [
+  {id:'simple',label:'Level 1',name:'Simple',icon:'🌱',color:'#00b894',desc:'Multiple Choice Questions — test your basic knowledge of organizing & staffing concepts.',pts:'80 pts'},
+  {id:'medium',label:'Level 2',name:'Medium',icon:'⚡',color:'#fdcb6e',desc:'Match, True/False & Fill-in-the-Blank — apply what you\'ve learned.',pts:'70 pts'},
+  {id:'advanced',label:'Level 3',name:'Advanced',icon:'🔥',color:'#e17055',desc:'Real-world Scenarios — analyze management situations and think critically.',pts:'40 pts'},
+];
+
+function renderHome() {
+  const banner = document.getElementById('total-score-banner');
+  if(state.totalScore > 0) {
+    banner.style.display='block';
+    document.getElementById('total-score-display').textContent=state.totalScore;
+  }
+  const container = document.getElementById('level-cards');
+  container.innerHTML = LEVELS.map(lv => {
+    const done = state.completedLevels.includes(lv.id);
+    return `<button class="level-card" style="border-color:${lv.color}44" onclick="goLevel('${lv.id}')"
+      onmouseenter="this.style.background='${lv.color}1a'" onmouseleave="this.style.background='${done?'rgba(255,255,255,.05)':'rgba(255,255,255,.03)'}'">
+      <div class="level-icon">${lv.icon}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <span class="level-label" style="color:${lv.color}">${lv.label}</span>
+          <span class="level-name-text">${lv.name}</span>
+          ${done?`<span class="done-chip" style="background:${lv.color};color:#fff">✓ Done</span>`:''}
+        </div>
+        <div class="level-desc">${lv.desc}</div>
+      </div>
+      <div class="level-pts" style="color:${lv.color}">${lv.pts}</div>
+    </button>`;
+  }).join('');
+}
+
+// ── SIMPLE LEVEL ───────────────────────────────────────────────────────────
+function resetSimple() { state.sIdx=0;state.sScore=0;state.sSelected=null;state.sConfirmed=false; }
+
+function renderSimple() {
+  const q = SIMPLE_Q[state.sIdx];
+  const pct = (state.sIdx/SIMPLE_Q.length)*100;
+  document.getElementById('simple-progress').style.width=pct+'%';
+  document.getElementById('simple-qnum').textContent=`(${state.sIdx+1}/${SIMPLE_Q.length})`;
+  document.getElementById('simple-score').textContent=state.sScore;
+  document.getElementById('simple-q').textContent=q.q;
+  document.getElementById('simple-feedback').style.display='none';
+  document.getElementById('simple-confirm-btn').style.display='block';
+  document.getElementById('simple-confirm-btn').disabled=true;
+  document.getElementById('simple-next-btn').style.display='none';
+  state.sSelected=null; state.sConfirmed=false;
+  const opts = document.getElementById('simple-options');
+  opts.innerHTML = q.opts.map((o,i)=>`
+    <button class="option-btn" id="sopt-${i}" onclick="simpleSelect(${i})">
+      <span class="option-letter">${String.fromCharCode(65+i)}.</span>${o}
+    </button>`).join('');
+}
+
+function simpleSelect(i) {
+  if(state.sConfirmed) return;
+  state.sSelected=i;
+  document.querySelectorAll('.option-btn').forEach((b,j)=>{
+    b.classList.toggle('selected',j===i);
+  });
+  document.getElementById('simple-confirm-btn').disabled=false;
+}
+
+function simpleConfirm() {
+  if(state.sSelected===null) return;
+  state.sConfirmed=true;
+  const q=SIMPLE_Q[state.sIdx];
+  const correct=state.sSelected===q.ans;
+  if(correct) state.sScore+=10;
+  document.getElementById('simple-score').textContent=state.sScore;
+  document.querySelectorAll('.option-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('correct');
+    else if(i===state.sSelected) b.classList.add('wrong');
+  });
+  const fb=document.getElementById('simple-feedback');
+  fb.style.display='block';
+  fb.style.borderLeft=`4px solid ${correct?'#00b894':'#d63031'}`;
+  fb.innerHTML=`<strong>${correct?'🎉 Correct!':'❌ Incorrect'}</strong><p>${q.exp}</p>`;
+  document.getElementById('simple-confirm-btn').style.display='none';
+  const nxt=document.getElementById('simple-next-btn');
+  nxt.style.display='block';
+  nxt.textContent=state.sIdx+1<SIMPLE_Q.length?'Next Question →':'See Results 🏆';
+}
+
+function simpleNext() {
+  state.sIdx++;
+  if(state.sIdx<SIMPLE_Q.length) renderSimple();
+  else { finishLevel('simple',state.sScore,SIMPLE_Q.length*10); }
+}
+
+// ── MEDIUM LEVEL ───────────────────────────────────────────────────────────
+function resetMedium() {
+  state.mStage=0;state.mScore=0;
+  state.matchSel={term:null,def:null};state.matchMatched=[];
+  state.fillIdx=0;state.fillInputs=['',''];state.fillChecked=false;state.fillScore=0;
+  state.tfIdx=0;state.tfConfirmed=false;state.tfScore=0;
+  updateMediumPills();
+}
+
+function updateMediumPills() {
+  for(let i=0;i<3;i++){
+    const p=document.getElementById('pill-'+i);
+    p.className='stage-pill'+(i===state.mStage?' active':i<state.mStage?' done':'');
+  }
+  const pct=(state.mStage/3)*100;
+  document.getElementById('medium-progress').style.width=pct+'%';
+  document.getElementById('medium-score').textContent=state.mScore;
+}
+
+function renderMediumStage() {
+  updateMediumPills();
+  if(state.mStage===0) renderMatch();
+  else if(state.mStage===1) renderFill();
+  else renderTF();
+}
+
+// MATCH
+function renderMatch() {
+  const shuffledDefs = [...MATCH_PAIRS].sort(()=>Math.random()-.5).map(p=>p.def);
+  const c=document.getElementById('medium-stage-container');
+  c.innerHTML=`
+    <div class="card">
+      <h3 style="text-align:center;margin-bottom:6px;color:#fdcb6e;font-family:Syne,sans-serif">Match the Concept to Its Description</h3>
+      <p style="text-align:center;color:#b2bec3;font-size:13px;margin-bottom:18px">Click a term, then click its matching definition</p>
+      <div class="match-grid">
+        <div>
+          <div class="match-col-label" style="color:#a29bfe">TERMS</div>
+          ${MATCH_PAIRS.map(p=>`<button class="match-btn" id="mterm-${p.term.replace(/\s/g,'_')}" onclick="matchSelectTerm('${p.term.replace(/'/g,"\\'")}')">${p.term}</button>`).join('')}
+        </div>
+        <div>
+          <div class="match-col-label" style="color:#fd79a8">DEFINITIONS</div>
+          ${shuffledDefs.map((d,i)=>`<button class="match-btn" id="mdef-${i}" onclick="matchSelectDef('${d.replace(/'/g,"\\'").replace(/"/g,'&quot;')}',${i})">${d}</button>`).join('')}
+        </div>
+      </div>
+      <button class="action-btn" id="match-next" style="background:linear-gradient(90deg,#fdcb6e,#e17055);display:none" onclick="matchNext()">Next Challenge →</button>
+    </div>`;
+  // store shuffled defs globally for matching
+  window._shuffledDefs = shuffledDefs;
+}
+
+function matchSelectTerm(term) {
+  if(state.matchMatched.find(m=>m.term===term)) return;
+  state.matchSel.term=term;
+  document.querySelectorAll('.match-btn').forEach(b=>{ if(b.id.startsWith('mterm-')) b.classList.remove('sel-term'); });
+  const id=`mterm-${term.replace(/\s/g,'_')}`;
+  const el=document.getElementById(id);
+  if(el) el.classList.add('sel-term');
+  checkMatchPair();
+}
+
+function matchSelectDef(def, idx) {
+  if(state.matchMatched.find(m=>m.def===def)) return;
+  state.matchSel.def=def;
+  document.querySelectorAll('.match-btn').forEach(b=>{ if(b.id.startsWith('mdef-')) b.classList.remove('sel-def'); });
+  document.getElementById(`mdef-${idx}`).classList.add('sel-def');
+  checkMatchPair();
+}
+
+function checkMatchPair() {
+  if(!state.matchSel.term || !state.matchSel.def) return;
+  const correct=MATCH_PAIRS.find(p=>p.term===state.matchSel.term && p.def===state.matchSel.def);
+  if(correct) {
+    state.matchMatched.push({...state.matchSel});
+    state.mScore+=5;
+    updateMediumPills();
+    const tid=`mterm-${state.matchSel.term.replace(/\s/g,'_')}`;
+    const tel=document.getElementById(tid);
+    if(tel){tel.classList.remove('sel-term');tel.classList.add('matched');tel.disabled=true;tel.textContent='✅ '+tel.textContent;}
+    // find the def button
+    document.querySelectorAll('.match-btn').forEach(b=>{
+      if(b.id.startsWith('mdef-') && b.textContent.replace('✅ ','')===state.matchSel.def){
+        b.classList.remove('sel-def');b.classList.add('matched');b.disabled=true;b.textContent='✅ '+b.textContent;
+      }
+    });
+    if(state.matchMatched.length===MATCH_PAIRS.length) {
+      document.getElementById('match-next').style.display='block';
+    }
+  } else {
+    // shake
+    const tid=`mterm-${state.matchSel.term.replace(/\s/g,'_')}`;
+    const tel=document.getElementById(tid);
+    if(tel){tel.classList.add('shake');setTimeout(()=>tel.classList.remove('shake'),400);}
+    document.querySelectorAll('.match-btn').forEach(b=>{
+      if(b.id.startsWith('mdef-') && b.classList.contains('sel-def')){
+        b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);
+      }
+    });
+  }
+  setTimeout(()=>{
+    state.matchSel={term:null,def:null};
+    document.querySelectorAll('.match-btn:not(.matched)').forEach(b=>{b.classList.remove('sel-term','sel-def');});
+  },200);
+}
+
+function matchNext() { state.mStage=1; renderMediumStage(); }
+
+// FILL
+function renderFill() {
+  const q=FILL_Q[state.fillIdx];
+  const c=document.getElementById('medium-stage-container');
+  c.innerHTML=`
+    <div class="card">
+      <h3 style="text-align:center;margin-bottom:6px;color:#fdcb6e;font-family:Syne,sans-serif">Fill in the Blank</h3>
+      <p style="text-align:center;color:#b2bec3;font-size:13px;margin-bottom:20px">Question ${state.fillIdx+1} of ${FILL_Q.length}</p>
+      <div class="fill-sentence" id="fill-sentence"></div>
+      <p class="hint">💡 Hint: ${q.hint}</p>
+      <div id="fill-answers" style="display:none" class="answers-box"></div>
+      <button class="action-btn" id="fill-action" style="background:linear-gradient(90deg,#fdcb6e,#e17055)" onclick="fillAction()">${state.fillChecked?'Next →':'Check Answers'}</button>
+    </div>`;
+  buildFillSentence();
+}
+
+function buildFillSentence() {
+  const q=FILL_Q[state.fillIdx];
+  const container=document.getElementById('fill-sentence');
+  container.innerHTML='';
+  q.sentence.forEach((part,i)=>{
+    const span=document.createElement('span');
+    span.textContent=part;
+    container.appendChild(span);
+    if(i<2) {
+      const inp=document.createElement('input');
+      inp.className='fill-input';
+      inp.id=`fill-inp-${i}`;
+      inp.value=state.fillInputs[i]||'';
+      inp.disabled=state.fillChecked;
+      inp.oninput=(e)=>{ state.fillInputs[i]=e.target.value; };
+      container.appendChild(inp);
+    }
+  });
+}
+
+function fillAction() {
+  if(!state.fillChecked) {
+    // check
+    state.fillChecked=true;
+    const q=FILL_Q[state.fillIdx];
+    let earned=0;
+    q.blanks.forEach((b,i)=>{
+      const inp=document.getElementById(`fill-inp-${i}`);
+      if(inp){
+        inp.disabled=true;
+        if(inp.value.trim().toLowerCase()===b.toLowerCase()){inp.classList.add('correct');earned+=3;}
+        else{inp.classList.add('wrong');}
+      }
+    });
+    state.fillScore+=earned;
+    state.mScore+=earned;
+    updateMediumPills();
+    const ab=document.getElementById('fill-answers');
+    ab.style.display='block';
+    ab.innerHTML='<strong>Answers: </strong>'+q.blanks.map(b=>`<span style="color:#00b894;margin-right:12px">"${b}"</span>`).join('');
+    document.getElementById('fill-action').textContent=state.fillIdx+1<FILL_Q.length?'Next →':'Continue ⚡';
+  } else {
+    state.fillChecked=false;
+    state.fillInputs=['',''];
+    state.fillIdx++;
+    if(state.fillIdx<FILL_Q.length) renderFill();
+    else { state.mStage=2; renderMediumStage(); }
+  }
+}
+
+// TRUE FALSE
+function renderTF() {
+  const q=TF_Q[state.tfIdx];
+  const c=document.getElementById('medium-stage-container');
+  c.innerHTML=`
+    <div class="card">
+      <h3 style="text-align:center;margin-bottom:6px;color:#fdcb6e;font-family:Syne,sans-serif">True or False</h3>
+      <p style="text-align:center;color:#b2bec3;font-size:13px;margin-bottom:20px">Statement ${state.tfIdx+1} of ${TF_Q.length}</p>
+      <div class="statement-box">${q.s}</div>
+      <div class="tf-btns" id="tf-btns">
+        <button class="tf-btn tf-true" onclick="tfAnswer(true)">✅ TRUE</button>
+        <button class="tf-btn tf-false" onclick="tfAnswer(false)">❌ FALSE</button>
+      </div>
+      <div id="tf-feedback" style="display:none" class="feedback"></div>
+      <button class="action-btn" id="tf-next" style="background:linear-gradient(90deg,#fdcb6e,#e17055);display:none" onclick="tfNext()">Next →</button>
+    </div>`;
+}
+
+function tfAnswer(ans) {
+  const q=TF_Q[state.tfIdx];
+  const correct=ans===q.ans;
+  if(correct){state.tfScore+=8;state.mScore+=8;updateMediumPills();}
+  document.querySelectorAll('.tf-btn').forEach(b=>b.disabled=true);
+  const fb=document.getElementById('tf-feedback');
+  fb.style.display='block';
+  fb.style.borderLeft=`4px solid ${correct?'#00b894':'#d63031'}`;
+  fb.innerHTML=`<strong style="font-size:16px">${correct?'🎉 Correct!':'❌ The answer is '+(q.ans?'TRUE':'FALSE')}</strong><p>${q.exp}</p>`;
+  const nxt=document.getElementById('tf-next');
+  nxt.style.display='block';
+  nxt.textContent=state.tfIdx+1<TF_Q.length?'Next Statement →':'See Results 🏆';
+}
+
+function tfNext() {
+  state.tfIdx++;
+  if(state.tfIdx<TF_Q.length) renderTF();
+  else finishLevel('medium',state.mScore,70);
+}
+
+// ── ADVANCED LEVEL ─────────────────────────────────────────────────────────
+function resetAdvanced() { state.aIdx=0;state.aScore=0;state.aSelected=null;state.aConfirmed=false;state.aBadges=[]; }
+
+function renderAdvanced() {
+  const q=ADV_Q[state.aIdx];
+  const pct=(state.aIdx/ADV_Q.length)*100;
+  document.getElementById('adv-progress').style.width=pct+'%';
+  document.getElementById('adv-qnum').textContent=`(${state.aIdx+1}/${ADV_Q.length})`;
+  document.getElementById('adv-score').textContent=state.aScore;
+  document.getElementById('adv-scenario').textContent=q.scenario;
+  document.getElementById('adv-q').textContent=q.q;
+  document.getElementById('adv-feedback').style.display='none';
+  document.getElementById('adv-confirm-btn').style.display='block';
+  document.getElementById('adv-confirm-btn').disabled=true;
+  document.getElementById('adv-next-btn').style.display='none';
+  state.aSelected=null;state.aConfirmed=false;
+  document.getElementById('adv-badges').innerHTML=state.aBadges.map(b=>`<span class="badge-chip">${b}</span>`).join('');
+  const opts=document.getElementById('adv-options');
+  opts.innerHTML=q.opts.map((o,i)=>`
+    <button class="option-btn" id="aopt-${i}" onclick="advSelect(${i})">
+      <span class="option-letter" style="color:#e17055">${String.fromCharCode(65+i)}.</span>${o}
+    </button>`).join('');
+}
+
+function advSelect(i) {
+  if(state.aConfirmed) return;
+  state.aSelected=i;
+  document.querySelectorAll('#adv-options .option-btn').forEach((b,j)=>{
+    b.classList.toggle('selected',j===i);
+  });
+  document.getElementById('adv-confirm-btn').disabled=false;
+}
+
+function advConfirm() {
+  if(state.aSelected===null) return;
+  state.aConfirmed=true;
+  const q=ADV_Q[state.aIdx];
+  const correct=state.aSelected===q.ans;
+  if(correct){state.aScore+=10;state.aBadges.push(q.badge);}
+  document.getElementById('adv-score').textContent=state.aScore;
+  document.getElementById('adv-badges').innerHTML=state.aBadges.map(b=>`<span class="badge-chip">${b}</span>`).join('');
+  document.querySelectorAll('#adv-options .option-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.ans) b.classList.add('correct');
+    else if(i===state.aSelected) b.classList.add('wrong');
+  });
+  const fb=document.getElementById('adv-feedback');
+  fb.style.display='block';
+  fb.style.borderLeft=`4px solid ${correct?'#00b894':'#d63031'}`;
+  fb.innerHTML=`<strong style="font-size:16px">${correct?`🎉 Correct! You earned ${q.badge}`:'❌ Not quite!'}</strong><p>${q.exp}</p>`;
+  document.getElementById('adv-confirm-btn').style.display='none';
+  const nxt=document.getElementById('adv-next-btn');
+  nxt.style.display='block';
+  nxt.textContent=state.aIdx+1<ADV_Q.length?'Next Scenario →':'See Final Results 🏆';
+}
+
+function advNext() {
+  state.aIdx++;
+  if(state.aIdx<ADV_Q.length) renderAdvanced();
+  else finishLevel('advanced',state.aScore,ADV_Q.length*10);
+}
+
+// ── FINISH & RESULTS ───────────────────────────────────────────────────────
+function finishLevel(lv, earned, possible) {
+  state.totalScore+=earned;
+  if(!state.completedLevels.includes(lv)) state.completedLevels.push(lv);
+  const pct=possible>0?Math.round((earned/possible)*100):0;
+  const trophy=pct>=80?'🏆':pct>=60?'🥈':'🎯';
+  const color=pct>=80?'#00b894':pct>=60?'#fdcb6e':'#e17055';
+  const msg=pct>=80?'Outstanding! 🌟':pct>=60?'Well Done! ⚡':'Keep Practicing! 💪';
+  document.getElementById('res-trophy').textContent=trophy;
+  document.getElementById('res-title').textContent=msg;
+  document.getElementById('res-title').style.color=color;
+  document.getElementById('res-pts').textContent=earned;
+  document.getElementById('res-pts').style.color=color;
+  document.getElementById('res-of').textContent=`out of ${possible} points · ${pct}%`;
+  const bar=document.getElementById('res-bar');
+  bar.style.background=`linear-gradient(90deg,${color},#a29bfe)`;
+  setTimeout(()=>bar.style.width=pct+'%',100);
+  showScreen('results');
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
